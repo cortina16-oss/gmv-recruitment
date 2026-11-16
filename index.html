@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solving GMV problems with Recruitment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EEF1F4;
+    --card:#FFFFFF;
+    --ink:#161A2B;
+    --muted:#5C6479;
+    --line:#C9D1DA;
+    --a:#1B6F6A;
+    --a-soft:#D3E7E5;
+    --b:#6B4FA0;
+    --b-soft:#E0D9F1;
+    --warn:#A83A3A;
+    --focus:#1B6F6A;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#10131C;
+      --card:#171B26;
+      --ink:#E8ECF2;
+      --muted:#98A2B6;
+      --line:#2B3140;
+      --a:#58BDB5;
+      --a-soft:#1E3A38;
+      --b:#AB92E4;
+      --b-soft:#2B2741;
+      --warn:#E08585;
+      --focus:#58BDB5;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#10131C;
+    --card:#171B26;
+    --ink:#E8ECF2;
+    --muted:#98A2B6;
+    --line:#2B3140;
+    --a:#58BDB5;
+    --a-soft:#1E3A38;
+    --b:#AB92E4;
+    --b-soft:#2B2741;
+    --warn:#E08585;
+    --focus:#58BDB5;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Inter Tight","Helvetica Neue",Arial,system-ui,sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    font-feature-settings:"tnum" 1,"cv05" 1;
+    padding:28px 20px 56px;
+  }
+  .wrap{max-width:1000px;margin:0 auto}
+
+  header{margin-bottom:26px;max-width:62ch}
+  h1{font-size:1.65rem;font-weight:600;letter-spacing:-.015em;margin:0 0 6px}
+  header p{margin:0;color:var(--muted)}
+  code{font-family:"Inter Tight",sans-serif;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+
+  .grid{display:grid;gap:18px;grid-template-columns:1fr}
+  @media (min-width:840px){ .grid{grid-template-columns:330px 1fr;align-items:start} }
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+
+  .field{margin-bottom:16px}
+  .field:last-child{margin-bottom:0}
+  label{display:block;font-weight:500;margin-bottom:4px}
+  .hint{display:block;color:var(--muted);font-size:.85rem;margin-bottom:6px;line-height:1.4}
+  input[type=number]{
+    width:100%;padding:9px 11px;font:inherit;color:var(--ink);
+    background:var(--paper);border:1px solid var(--line);border-radius:6px;
+  }
+  input[type=number]:focus-visible,input[type=radio]:focus-visible{
+    outline:2px solid var(--focus);outline-offset:2px;
+  }
+  .intro{margin:0 0 16px;color:var(--muted);font-size:.93rem}
+  .check{display:flex;align-items:flex-start;gap:8px;font-weight:500;cursor:pointer}
+  .check input{margin-top:3px;width:16px;height:16px;accent-color:var(--a);flex:none}
+  #calc-fields{border-left:2px solid var(--line);padding-left:14px;margin:-4px 0 18px}
+  input[readonly]{background:var(--a-soft);color:var(--ink);cursor:default;border-color:var(--a)}
+
+  .readout{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:22px}
+  .var{flex:1 1 150px;border-left:3px solid var(--a);padding-left:12px}
+  .var.f{border-left-color:var(--b)}
+  .var .name{color:var(--muted);font-size:.9rem}
+  .var .val{font-size:2.5rem;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+  .var .sub{color:var(--muted);font-size:.87rem}
+
+  .bar{height:34px;border-radius:6px;overflow:hidden;display:flex;border:1px solid var(--line);position:relative;background:var(--paper)}
+  .bar i{display:block;height:100%}
+  .bar .seg-a{background:var(--a)}
+  .bar .seg-b{background:var(--b)}
+  .bar .mid{position:absolute;top:-4px;bottom:-4px;left:50%;width:2px;background:var(--ink);opacity:.65}
+  .barkey{display:flex;justify-content:space-between;color:var(--muted);font-size:.87rem;margin-top:7px}
+  .barkey .k::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+  .barkey .ka::before{background:var(--a)}
+  .barkey .kb::before{background:var(--b)}
+
+  table{width:100%;border-collapse:collapse;margin-top:22px}
+  th,td{text-align:left;padding:9px 0;border-bottom:1px solid var(--line);vertical-align:baseline}
+  th{font-weight:500;color:var(--muted)}
+  td{text-align:right;font-variant-numeric:tabular-nums}
+  tr:last-child th,tr:last-child td{border-bottom:none}
+  .obj td{font-weight:600}
+
+  .status{margin-top:18px;padding:11px 13px;border-radius:6px;background:var(--a-soft);font-size:.93rem}
+  .status.bad{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+
+  .notes{margin-top:22px;max-width:70ch;color:var(--muted);font-size:.93rem}
+  .notes h2{font-size:1rem;color:var(--ink);font-weight:600;margin:0 0 6px}
+  .notes p{margin:0 0 10px}
+  .notes p:last-child{margin-bottom:0}
+  .eq{color:var(--ink);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Solving GMV problems with Recruitment</h1>
+    <p>Finds the number of male and female applicants that allows a firm to fill all of its positions without creating gender disparities, as per the Discussion section of Cortina et al.</p>
+  </header>
+
+  <div class="grid">
+    <form class="panel" id="form" autocomplete="off">
+      <p class="intro">The first step is to compute the proportion of male applicants that are hired and the proportion of female applicants that are hired.</p>
+      <div class="field calc-toggle-field">
+        <label class="check"><input type="checkbox" id="calc-toggle" checked> <span>Calculate hire proportions from applicant pool</span></label>
+        <span class="hint">Input relevant values from the appropriate Table as per the Discussion section of Cortina et al.</span>
+      </div>
+
+      <div id="calc-fields">
+        <div class="field">
+          <label for="fh2">Female % after Hurdle 2</label>
+          <span class="hint">Share of finalists (post–Hurdle 2) who are female, as a decimal (e.g. 0.4534).</span>
+          <input type="number" id="fh2" value="0.4534" step="any" min="0" max="1">
+        </div>
+        <div class="field">
+          <label for="dm">Total Number of Male Applicants</label>
+          <span class="hint">Male applicants in the overall pool in the simulation.</span>
+          <input type="number" id="dm" value="10000" step="any" min="0">
+        </div>
+        <div class="field">
+          <label for="df">Total Number of Female Applicants</label>
+          <span class="hint">Female applicants in the overall pool in the simulation.</span>
+          <input type="number" id="df" value="10000" step="any" min="0">
+        </div>
+      </div>
+
+      <p class="intro">The two proportions below, along with the total number of positions that need to be filled, allow estimation of the number of applicants of each gender that would be needed to achieve gender parity in the workforce.</p>
+      <div class="field">
+        <label for="pm">Proportion of Male Applicants that are Hired</label>
+        <span class="hint" id="pm-hint">The weight applied to the number of male applicants.</span>
+        <input type="number" id="pm" value="0.5" step="any" min="0">
+      </div>
+      <div class="field">
+        <label for="pf">Proportion of Female Applicants that are Hired</label>
+        <span class="hint" id="pf-hint">The weight applied to the number of female applicants.</span>
+        <input type="number" id="pf" value="0.5" step="any" min="0">
+      </div>
+      <div class="field">
+        <label for="tt">Total Number of Positions that Must be Filled</label>
+        <span class="hint">The value (number of male applicants × proportion hired) + (number of female applicants × proportion hired) must reach. Also used as the calculator's positions figure above.</span>
+        <input type="number" id="tt" value="1800" step="any">
+      </div>
+      <div class="field" id="slack-field">
+        <label for="slack">Allowed slack in the total</label>
+        <span class="hint">Whole numbers rarely hit the target exactly, so the total may miss by up to this much. (You shouldn't need to touch this unless you see a "no pair found" message.)</span>
+        <input type="number" id="slack" value="0.5" step="any" min="0">
+      </div>
+    </form>
+
+    <section class="panel" aria-live="polite">
+      <div class="readout">
+        <div class="var">
+          <div class="name">Number of Male Applicants</div>
+          <div class="val" id="xm">—</div>
+          <div class="sub" id="xm-sub">&nbsp;</div>
+        </div>
+        <div class="var f">
+          <div class="name">Number of Female Applicants</div>
+          <div class="val" id="xf">—</div>
+          <div class="sub" id="xf-sub">&nbsp;</div>
+        </div>
+      </div>
+
+      <div class="bar" id="bar"><i class="seg-a" id="seg-a" style="width:50%"></i><i class="seg-b" id="seg-b" style="width:50%"></i><span class="mid"></span></div>
+      <div class="barkey">
+        <span class="k ka">male contribution</span>
+        <span class="k kb">female contribution</span>
+      </div>
+
+      <table>
+        <tr><th scope="row">Male applicants × proportion hired</th><td id="a">—</td></tr>
+        <tr><th scope="row">Female applicants × proportion hired</th><td id="b">—</td></tr>
+        <tr><th scope="row">Total (constraint)</th><td id="tot">—</td></tr>
+        <tr class="obj"><th scope="row">Objective: male contribution − female contribution</th><td id="obj">—</td></tr>
+      </table>
+
+      <div class="status" id="status">Enter your values.</div>
+    </section>
+  </div>
+
+  <div class="notes">
+    <h2>How the answer is found</h2>
+    <p>Let <span class="eq">a = (number of male applicants) × (proportion of male applicants hired)</span> and <span class="eq">b = (number of female applicants) × (proportion of female applicants hired)</span>. The constraint fixes <span class="eq">a + b = T</span>, and the objective <span class="eq">a − b</span> is required to stay at or above zero — its smallest possible value, reached when <span class="eq">a</span> and <span class="eq">b</span> are equal. With whole numbers that even split is usually unreachable exactly, so the app searches every feasible number of male applicants, pairs it with the best number of female applicants, keeps only pairs whose total lands within the slack you allow and whose objective is not negative, and returns the pair with the smallest objective. Ties are broken by how close the total comes to the target.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n, d){
+    if (!isFinite(n)) return "—";
+    d = (d === undefined) ? 4 : d;
+    var s = Number(n.toFixed(d));
+    return s.toLocaleString(undefined, {maximumFractionDigits:d});
+  };
+
+  function solveInteger(pm, pf, T, slack){
+    var best = null;
+    var maxXm = Math.ceil((T + slack) / pm) + 2;
+    if (!isFinite(maxXm) || maxXm > 500000) maxXm = 500000;
+    for (var xm = 0; xm <= maxXm; xm++){
+      var a = xm * pm;
+      if (a - 0 > T + slack + 1e-9) break;          // total already overshoots
+      var ideal = (T - a) / pf;
+      for (var k = 0; k < 2; k++){
+        var xf = (k === 0) ? Math.floor(ideal) : Math.ceil(ideal);
+        if (xf < 0) continue;
+        var b = xf * pf;
+        var obj = a - b;
+        if (obj < -1e-9) continue;                   // objective must stay >= 0
+        var miss = Math.abs(a + b - T);
+        if (miss > slack + 1e-9) continue;
+        if (!best || obj < best.obj - 1e-12 || (Math.abs(obj - best.obj) <= 1e-12 && miss < best.miss)){
+          best = { xm:xm, xf:xf, a:a, b:b, obj:obj, miss:miss };
+        }
+      }
+    }
+    return best;
+  }
+
+  function syncCalculator(){
+    var on = $("calc-toggle").checked;
+    $("calc-fields").hidden = !on;
+    $("pm").readOnly = on;
+    $("pf").readOnly = on;
+    if (!on){
+      $("pm-hint").textContent = "The weight applied to the number of male applicants.";
+      $("pf-hint").textContent = "The weight applied to the number of female applicants.";
+      return;
+    }
+    var A  = parseFloat($("fh2").value);   // female % after Hurdle 2
+    var Dm = parseFloat($("dm").value);    // total male applicants
+    var Df = parseFloat($("df").value);    // total female applicants
+    var C  = parseFloat($("tt").value);    // total positions to fill
+    if (isFinite(A) && isFinite(Dm) && isFinite(Df) && isFinite(C) && Dm > 0 && Df > 0){
+      var pmVal = Math.round(((1 - A) * C) / Dm * 10000) / 10000;
+      var pfVal = Math.round((A * C) / Df * 10000) / 10000;
+      $("pm").value = pmVal;
+      $("pf").value = pfVal;
+      $("pm-hint").textContent = "Calculated: (1 − " + fmt(A,4) + ") × " + fmt(C,0) + " / " + fmt(Dm,0) + " = " + fmt(pmVal,4);
+      $("pf-hint").textContent = "Calculated: " + fmt(A,4) + " × " + fmt(C,0) + " / " + fmt(Df,0) + " = " + fmt(pfVal,4);
+    } else {
+      $("pm-hint").textContent = "Fill in Female % after Hurdle 2, both applicant totals, and positions above.";
+      $("pf-hint").textContent = "Fill in Female % after Hurdle 2, both applicant totals, and positions above.";
+    }
+  }
+
+  function render(){
+    syncCalculator();
+    var pm = parseFloat($("pm").value);
+    var pf = parseFloat($("pf").value);
+    var T  = parseFloat($("tt").value);
+    var slack = parseFloat($("slack").value);
+    if (!isFinite(slack) || slack < 0) slack = 0;
+
+    var status = $("status");
+    function fail(msg){
+      ["xm","xf","a","b","tot","obj"].forEach(function(id){ $(id).textContent = "—"; });
+      $("xm-sub").innerHTML = "&nbsp;"; $("xf-sub").innerHTML = "&nbsp;";
+      $("seg-a").style.width = "50%"; $("seg-b").style.width = "50%";
+      status.className = "status bad";
+      status.textContent = msg;
+    }
+
+    if (!isFinite(pm) || !isFinite(pf) || !isFinite(T)) return fail("Fill in both proportions and a target total.");
+    if (pm <= 0 || pf <= 0) return fail("Both proportions must be greater than zero, otherwise the variable they multiply has no effect.");
+    if (T < 0) return fail("The target total can't be negative while xm and xf are non-negative.");
+
+    var s = solveInteger(pm, pf, T, slack);
+    if (!s) return fail("No whole-number pair keeps the total within ±" + fmt(slack,4) + " of the target. Try widening the slack.");
+
+    var total = s.a + s.b;
+    $("xm").textContent = s.xm.toLocaleString();
+    $("xf").textContent = s.xf.toLocaleString();
+    $("xm-sub").textContent = "× " + fmt(pm,4) + " = " + fmt(s.a,4);
+    $("xf-sub").textContent = "× " + fmt(pf,4) + " = " + fmt(s.b,4);
+    $("a").textContent = fmt(s.a,6);
+    $("b").textContent = fmt(s.b,6);
+    $("tot").textContent = fmt(total,6) + (s.miss > 1e-9 ? "  (target " + fmt(T,6) + ")" : "");
+    $("obj").textContent = fmt(s.obj,6);
+
+    var pa = total > 0 ? (s.a/total)*100 : 50;
+    $("seg-a").style.width = pa + "%";
+    $("seg-b").style.width = (100-pa) + "%";
+
+    status.className = "status";
+    if (s.obj <= 1e-9 && s.miss <= 1e-9){
+      status.textContent = "Optimal. These whole numbers hit the target exactly with the male and female contributions equal.";
+    } else {
+      status.textContent = "Best whole-number pair. The objective is " + fmt(s.obj,4) +
+        " and the total misses the target by " + fmt(s.miss,4) + ".";
+    }
+  }
+
+  ["pm","pf","tt","slack","fh2","dm","df"].forEach(function(id){ $(id).addEventListener("input", render); });
+  $("calc-toggle").addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>
