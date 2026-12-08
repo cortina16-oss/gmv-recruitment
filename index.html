@@ -67,6 +67,8 @@
   header{margin-bottom:26px;max-width:62ch}
   h1{font-size:1.65rem;font-weight:600;letter-spacing:-.015em;margin:0 0 6px}
   header p{margin:0;color:var(--muted)}
+  .ref{padding-left:2em;text-indent:-2em;overflow-wrap:anywhere}
+  .ref a{color:inherit}
   code{font-family:"Inter Tight",sans-serif;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 4px}
 
   .grid{display:grid;gap:18px;grid-template-columns:1fr}
@@ -129,7 +131,7 @@
 <div class="wrap">
   <header>
     <h1>Solving GMV problems with Recruitment</h1>
-    <p>Finds the number of male and female applicants that allows a firm to fill all of its positions without creating gender disparities, as per the Discussion section of Cortina et al.</p>
+    <p>Finds the number of male and female applicants that allows a firm to fill all of its positions without creating gender disparities, as per the Discussion section of Cortina et al. (2026)</p>
   </header>
 
   <div class="grid">
@@ -137,7 +139,7 @@
       <p class="intro">The first step is to compute the proportion of male applicants that are hired and the proportion of female applicants that are hired.</p>
       <div class="field calc-toggle-field">
         <label class="check"><input type="checkbox" id="calc-toggle" checked> <span>Calculate hire proportions from applicant pool</span></label>
-        <span class="hint">Input relevant values from the appropriate Table as per the Discussion section of Cortina et al.</span>
+        <span class="hint">Input relevant values from the appropriate Table as per the Discussion section of Cortina et al. (2026)</span>
       </div>
 
       <div id="calc-fields">
@@ -215,6 +217,8 @@
   <div class="notes">
     <h2>How the answer is found</h2>
     <p>Let <span class="eq">a = (number of male applicants) × (proportion of male applicants hired)</span> and <span class="eq">b = (number of female applicants) × (proportion of female applicants hired)</span>. The constraint fixes <span class="eq">a + b = T</span>, and the objective <span class="eq">a − b</span> is required to stay at or above zero — its smallest possible value, reached when <span class="eq">a</span> and <span class="eq">b</span> are equal. With whole numbers that even split is usually unreachable exactly, so the app searches every feasible number of male applicants, pairs it with the best number of female applicants, keeps only pairs whose total lands within the slack you allow and whose objective is not negative, and returns the pair with the smallest objective. Ties are broken by how close the total comes to the target.</p>
+    <h2>Reference</h2>
+<p class="ref">Cortina, J. M., Kadolkar, I., Volk, S., &amp; Thöni, C. (2026). The man of the (second) moment: How greater male variability affects the gender composition and productivity of the workforce. <i>Journal of Applied Psychology</i>. Advance online publication. <a href="https://doi.org/10.1037/apl0001409" target="_blank" rel="noopener">https://doi.org/10.1037/apl0001409</a></p>
   </div>
 </div>
 
